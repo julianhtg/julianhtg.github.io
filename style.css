@@ -250,3 +250,7 @@ img { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* privacy note */
+.privacy { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); max-width: 560px; }
+.m-privacy { margin: 20px 6px 0; color: rgba(255,255,255,.6); }

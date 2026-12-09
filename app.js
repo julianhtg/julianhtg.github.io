@@ -5,6 +5,7 @@
   const GITHUB = 'https://github.com/julianhtg';
   const X_URL = 'https://x.com/julianhtg';
   const DISCORD = 'bsjuli';
+  const PRIVACY = 'This site counts visits with GoatCounter. It sets no cookies and stores no personal data such as your IP address.';
 
   const APPS = [
     { id: 'about', name: 'About Me', about: true },
@@ -68,6 +69,15 @@
   const byId = (id) => APPS.find((a) => a.id === id);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // ---------- statistics (GoatCounter: no cookies, no personal data) ----------
+  const track = (path, title) => {
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title, event: true }); } catch (e) { /* ignore */ }
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="http"]');
+    if (a) { const host = new URL(a.href).hostname.replace(/^www\./, ''); track('link-' + host, 'Link to ' + host); }
+  });
+
   // ---------- shared detail content ----------
   function contactCards() {
     return `<div class="cards">
@@ -97,6 +107,7 @@
           <div class="chips"><span>Swift</span><span>SwiftUI</span><span>TypeScript</span><span>Electron</span><span>Browser extensions</span><span>Unity (learning)</span></div>
         </div>
         ${contactCards()}
+        <p class="privacy">${PRIVACY}</p>
       </div></div>`;
     }
     const tags = app.tags.map(([t, k]) => `<span class="tag ${k || ''}">${esc(t)}</span>`).join('');
@@ -112,6 +123,7 @@
   let toastTimer;
   function copyDiscord() {
     try { navigator.clipboard && navigator.clipboard.writeText(DISCORD); } catch (e) { /* ignore */ }
+    track('copy-discord', 'Copied Discord name');
     const old = $('.toast'); if (old) old.remove();
     const t = html(`<div class="toast" role="status"><span class="ci">${SVG.disc.replace('<svg', '<svg width="20" height="20"')}</span><span><b>Discord username copied</b><span>${DISCORD} is on your clipboard.</span></span></div>`);
     document.body.appendChild(t);
@@ -204,6 +216,7 @@
     }
     if (winEl) { winEl.remove(); winEl = null; }
     const app = byId(id);
+    track('open-' + id, 'Opened ' + app.name);
     st.open = id;
     winEl = html(`<section class="win ${wasMin ? 'w-restore' : 'w-open'}" role="dialog" aria-label="${esc(app.name)}">
       <div class="titlebar">
@@ -357,13 +370,15 @@
     <h2 class="m-title">Apps</h2>
     <div class="m-card m-list">${PROJECTS.map((p) => `<button class="m-row" data-sheet="${p.id}"><img src="${p.icon}" alt=""><span class="t"><b>${esc(p.name)}</b><span>${esc(p.short)}</span></span>${SVG.chev}</button>`).join('')}</div>
     <h2 class="m-title">Contact</h2>
-    <div class="m-contacts">${contactCards().replace('<div class="cards">', '<div class="cards" style="grid-template-columns:1fr">')}</div>`;
+    <div class="m-contacts">${contactCards().replace('<div class="cards">', '<div class="cards" style="grid-template-columns:1fr">')}</div>
+    <p class="privacy m-privacy">${PRIVACY}</p>`;
 
   let sheetEl = null, lastFocus = null;
   function openSheet(id) {
     closeSheet(true);
     lastFocus = document.activeElement;
     const app = byId(id);
+    track('open-' + id, 'Opened ' + app.name);
     sheetEl = html(`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(app.name)}">
       <div class="sheet-panel"><div class="sheet-bar"><button class="sheet-close" aria-label="Close">${SVG.close}</button></div>${detailHTML(app)}</div></div>`);
     document.body.appendChild(sheetEl);
